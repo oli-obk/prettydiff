@@ -471,12 +471,13 @@ impl<'a> LineChangeset<'a> {
         lines
             .iter()
             .map(|line| {
+                let content = if line.is_empty() { "-" } else { line };
                 let res = if display_line_numbers {
                     // Pad and align the line number to the right
                     format!("{:>size$} ", *line_counter, size = prefix_size - 1)
-                        + &self.apply_style(line, remove_style)
+                        + &self.apply_style(content, remove_style)
                 } else {
-                    " ".repeat(prefix_size) + &self.apply_style(line, remove_style)
+                    " ".repeat(prefix_size) + &self.apply_style(content, remove_style)
                 };
                 *line_counter += 1;
                 res
@@ -489,7 +490,10 @@ impl<'a> LineChangeset<'a> {
     fn format_insert(&self, lines: &[&str], prefix_size: usize, insert_style: Style) -> String {
         lines
             .iter()
-            .map(|line| " ".repeat(prefix_size) + &self.apply_style(line, insert_style))
+            .map(|line| {
+                let content = if line.is_empty() { "+" } else { line };
+                " ".repeat(prefix_size) + &self.apply_style(content, insert_style)
+            })
             .reduce(|acc, line| acc + "\n" + &line)
             .unwrap()
     }
@@ -922,5 +926,22 @@ fn test_format_with_context() {
     assert_eq!(
         formatted_none.lines().count() - 5,
         formatted_some_0.lines().count()
+    );
+}
+
+#[test]
+fn test_diff_lines_empty_lines() {
+    let old = "a\nb\n";
+    let new = "a\n\nb\n";
+    let added = diff_lines(old, new).format();
+    assert!(
+        added.contains('+'),
+        "expected '+' marker for added empty line, got:\n{added}"
+    );
+
+    let removed = diff_lines(new, old).format();
+    assert!(
+        removed.contains('-'),
+        "expected '-' marker for removed empty line, got:\n{removed}"
     );
 }

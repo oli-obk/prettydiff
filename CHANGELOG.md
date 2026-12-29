@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Show `+`/`-` markers for inserted and removed empty lines in `diff_lines` formatting
+
 ### Changed
 
 ### Removed
